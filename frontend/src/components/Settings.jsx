@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { X, Save, Server, Key, Clock, ToggleLeft, ToggleRight, AlertCircle, CheckCircle } from 'lucide-react';
+import { X, Save, Server, Key, Clock, ToggleLeft, ToggleRight, AlertCircle, CheckCircle, Settings as SettingsIcon, Thermometer } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
@@ -12,7 +12,9 @@ const SettingsPanel = ({ onClose }) => {
     ollamaHost: '',
     ollamaModel: 'llama2',
     fetchInterval: 60,
-    autoFetch: true
+    autoFetch: true,
+    contextWindow: 8192,
+    temperature: 0.2
   });
   const [loading, setLoading] = useState(false);
   const [testingOllama, setTestingOllama] = useState(false);
@@ -247,6 +249,54 @@ const SettingsPanel = ({ onClose }) => {
               onChange={(e) => setSettings({ ...settings, fetchInterval: parseInt(e.target.value) })}
               className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:border-purple-500 focus:outline-none transition-colors"
             />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="flex items-center space-x-2 text-sm font-medium text-gray-300">
+                <SettingsIcon className="w-4 h-4 text-purple-400" />
+                <span>Context Window</span>
+              </label>
+              <select
+                value={settings.contextWindow}
+                onChange={(e) => setSettings({ ...settings, contextWindow: parseInt(e.target.value) })}
+                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:border-purple-500 focus:outline-none transition-colors"
+              >
+                <option value={2048}>2K tokens</option>
+                <option value={4096}>4K tokens</option>
+                <option value={8192}>8K tokens</option>
+                <option value={16384}>16K tokens</option>
+                <option value={32768}>32K tokens</option>
+                <option value={65536}>64K tokens</option>
+                <option value={131072}>128K tokens</option>
+              </select>
+              <p className="text-xs text-gray-500">
+                Maximum context length for AI processing
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="flex items-center space-x-2 text-sm font-medium text-gray-300">
+                <Thermometer className="w-4 h-4 text-purple-400" />
+                <span>Temperature ({settings.temperature})</span>
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.1"
+                value={settings.temperature}
+                onChange={(e) => setSettings({ ...settings, temperature: parseFloat(e.target.value) })}
+                className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer slider"
+              />
+              <div className="flex justify-between text-xs text-gray-500">
+                <span>Focused (0.0)</span>
+                <span>Creative (1.0)</span>
+              </div>
+              <p className="text-xs text-gray-500">
+                Controls randomness in AI responses
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg">

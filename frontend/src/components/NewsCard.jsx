@@ -52,13 +52,19 @@ const NewsCard = ({ article, index }) => {
               <span>{article.category}</span>
             </span>
             {article.relevance_score && (
-              <span className={`inline-flex items-center space-x-1 px-2 py-1 bg-black/20 rounded-full text-xs ${getRelevanceColor(article.relevance_score)}`}>
+              <span 
+                className={`inline-flex items-center space-x-1 px-2 py-1 bg-black/20 rounded-full text-xs ${getRelevanceColor(article.relevance_score)} cursor-help`}
+                title="Relevance Score: How related this article is to AI/ML/tech advancement. 1=not related, 5=somewhat related, 8+=highly relevant to AI/tech community"
+              >
                 <TrendingUp className="w-3 h-3" />
                 <span>{article.relevance_score}/10</span>
               </span>
             )}
             {article.importance_score && (
-              <span className={`inline-flex items-center space-x-1 px-2 py-1 bg-black/20 rounded-full text-xs ${getImportanceColor(article.importance_score)}`}>
+              <span 
+                className={`inline-flex items-center space-x-1 px-2 py-1 bg-black/20 rounded-full text-xs ${getImportanceColor(article.importance_score)} cursor-help`}
+                title="Importance Score: How significant this development is. 1=minor news, 5=notable development, 8+=major breakthrough or game-changing announcement"
+              >
                 <Star className="w-3 h-3" />
                 <span>{article.importance_score}/10</span>
               </span>

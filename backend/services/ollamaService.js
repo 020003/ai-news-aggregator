@@ -49,7 +49,7 @@ function cleanReasoningModelOutput(text) {
   // 11. Remove empty lines at start/end
   cleaned = cleaned.replace(/^\n+|\n+$/g, '');
   
-  // 12. If result starts with common reasoning phrases, try to extract the actual content
+  // 12. Advanced reasoning pattern removal
   const reasoningStarters = [
     'The user wants me to',
     'I need to analyze',
@@ -57,7 +57,12 @@ function cleanReasoningModelOutput(text) {
     'Looking at this',
     'Based on the',
     'Given that',
-    'Since the user'
+    'Since the user',
+    'Here is a',
+    'Here\'s a',
+    'I\'ll analyze',
+    'To analyze this',
+    'The article discusses'
   ];
   
   for (const starter of reasoningStarters) {
@@ -74,18 +79,51 @@ function cleanReasoningModelOutput(text) {
     }
   }
   
+  // 13. Remove common reasoning artifacts
+  cleaned = cleaned.replace(/^(Summary:|Here is the summary:|The summary is:)/gmi, '');
+  cleaned = cleaned.replace(/^(Article summary:|News summary:)/gmi, '');
+  
+  // 14. Clean up any remaining XML-style tags
+  cleaned = cleaned.replace(/<[^>]+>[\s\S]*?<\/[^>]+>/g, '');
+  
+  // 15. Remove any lines that are purely meta-commentary
+  const lines = cleaned.split('\n');
+  const filteredLines = lines.filter(line => {
+    const lowerLine = line.toLowerCase().trim();
+    return !(
+      lowerLine.includes('i need to') ||
+      lowerLine.includes('let me') ||
+      lowerLine.includes('the user') ||
+      lowerLine.includes('i should') ||
+      lowerLine.includes('looking at') ||
+      lowerLine.includes('analyzing') ||
+      lowerLine.startsWith('however,') ||
+      lowerLine.startsWith('so,') ||
+      lowerLine.startsWith('well,') ||
+      lowerLine.length < 10
+    );
+  });
+  
+  cleaned = filteredLines.join('\n');
+  
+  // 16. Final cleanup
+  cleaned = cleaned.replace(/^\s*\n+/, ''); // Remove leading newlines
+  cleaned = cleaned.replace(/\n+\s*$/, ''); // Remove trailing newlines
+  cleaned = cleaned.trim();
+  
   return cleaned;
 }
 
-async function summarizeText(text, ollamaHost, model = 'llama2') {
+async function summarizeText(text, ollamaHost, model = 'llama2', contextWindow = 8192, temperature = 0.2) {
   try {
     const response = await axios.post(`${ollamaHost}/api/generate`, {
       model: model,
       prompt: `Article: ${text}\n\nWrite a 3-sentence summary of the key facts from this article:`,
       stream: false,
       options: {
-        temperature: 0.2,
-        num_predict: 200
+        temperature: temperature,
+        num_predict: Math.min(200, Math.floor(contextWindow * 0.1)), // 10% of context for response
+        num_ctx: contextWindow
       }
     });
     
@@ -126,7 +164,7 @@ async function getAvailableModels(ollamaHost) {
   }
 }
 
-async function assessRelevanceAndImportance(title, content, ollamaHost, model = 'llama2') {
+async function assessRelevanceAndImportance(title, content, ollamaHost, model = 'llama2', contextWindow = 8192, temperature = 0.2) {
   try {
     const response = await axios.post(`${ollamaHost}/api/generate`, {
       model: model,
@@ -138,8 +176,9 @@ ${content}
 Format: [relevance] [importance]`,
       stream: false,
       options: {
-        temperature: 0.1,
-        num_predict: 20
+        temperature: Math.max(0.1, temperature * 0.5), // Use lower temperature for scoring
+        num_predict: 20,
+        num_ctx: contextWindow
       }
     });
     

@@ -45,7 +45,9 @@ async function fetchAndProcessNews(settings) {
         const summary = await summarizeText(
           `${article.title}. ${article.content}`,
           settings.ollamaHost,
-          settings.ollamaModel
+          settings.ollamaModel,
+          settings.contextWindow || 8192,
+          settings.temperature || 0.2
         );
         
         // Assess relevance and importance
@@ -53,7 +55,9 @@ async function fetchAndProcessNews(settings) {
           article.title,
           article.content,
           settings.ollamaHost,
-          settings.ollamaModel
+          settings.ollamaModel,
+          settings.contextWindow || 8192,
+          settings.temperature || 0.2
         );
         
         // Store in database
